@@ -37,6 +37,11 @@ name: Client export
 # The gate/ bundle holds internal rule files: the bucket must never be public.
 #
 # Settings: export/export.yml (what is served). Script: export/export_bundles.py.
+#
+# Only a kit enrolled in salween-mcp carries export/export.yml. Without it (the
+# template, or a kit that is not enrolled) every step skips, the run passes and
+# says so in the summary, and nothing is published. Enrolling a kit means
+# adding export/export.yml and the four repository variables above.
 
 on:
   pull_request:
@@ -57,10 +62,24 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tenant: ${{ steps.meta.outputs.tenant }}
+      enrolled: ${{ steps.enrol.outputs.enrolled }}
     steps:
       - uses: actions/checkout@v5
 
+      - name: Check enrolment
+        id: enrol
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f export/export.yml ]; then
+            echo "enrolled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not enrolled in salween-mcp (no export/export.yml): nothing to export." >> "$GITHUB_STEP_SUMMARY"
+            echo "enrolled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build bundles and check for leaks
+        if: steps.enrol.outputs.enrolled == 'true'
         shell: bash
         run: |
           set -uo pipefail
@@ -71,6 +90,7 @@ jobs:
           exit $status
 
       - name: Read the tenant from export.yml
+        if: steps.enrol.outputs.enrolled == 'true'
         id: meta
         shell: bash
         run: |
@@ -79,7 +99,7 @@ jobs:
           echo "tenant=$tenant" >> "$GITHUB_OUTPUT"
 
       - name: Attach bundles for review
-        if: always()
+        if: always() && steps.enrol.outputs.enrolled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: client-export-${{ github.sha }}
@@ -90,6 +110,7 @@ jobs:
   publish:
     needs: export
     if: >-
+      needs.export.outputs.enrolled == 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' ||
        (github.event_name == 'workflow_dispatch' && inputs.publish))

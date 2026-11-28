@@ -192,7 +192,11 @@ have one:
   measured from the §0 stamp, not from the last commit that touched the pack file: a
   rebase can move source commits in front of the pack's own commit, so file history
   says "fresh" while the stamp says otherwise. The last-touch commit is only the
-  fallback for a pack without a usable stamp.
+  fallback for a pack without a usable stamp. While the issue is open, every stale push
+  rebuilds its body: when the base or the commit list has changed (another source
+  change merged, or a pack built from an older base merged), the watcher edits the body
+  and comments with the new commits. A regeneration already in flight then sees that
+  `main` has moved, instead of the issue sitting silent until someone notices.
 
 The general lesson behind the second workflow: **never read the absence of a CI failure
 as freshness.** A gate that runs on PRs proves nothing about what a merge race left on

@@ -8,8 +8,22 @@ name: Pack staleness on main
 # and keeps exactly one open 'pack-stale' issue as the durable signal:
 #
 #   * stale (a voice source changed after the pack's last update) -> ensure
-#     one open pack-stale issue exists (create if missing, else leave it);
+#     one open pack-stale issue exists (create if missing); if one is open and
+#     its body no longer matches the current picture, rewrite the body and
+#     comment (the re-signal, below);
 #   * fresh -> close any open pack-stale issue.
+#
+# The re-signal. An open issue used to mean "nothing to add", so a second
+# source-changing merge while a regeneration PR was being built (or after a
+# PR built from the older base merged) raised no new event, and the
+# regeneration that answers the issue never re-ran. The pack sat stale until
+# someone noticed (observed on two kits, 8 and 10 October 2026). Now the body
+# is rebuilt on every stale push and compared with the open issue's body,
+# ignoring whitespace. If the base or the commit list changed, the body is
+# edited (an `issues` edited event, which anything watching the issue sees)
+# and a comment lists the new commits, so a reader knows any open pack PR
+# built before them is behind. A push that touches no voice source and
+# leaves the stamp alone produces the same body, so it edits nothing.
 #
 # Staleness is absolute, not push-range-based: the test is "did any voice
 # source change since the source commit stamped in the pack's §0", so a
@@ -94,15 +108,6 @@ jobs:
             --json number --jq '.[0].number // empty')
 
           if [ -n "$stale_commits" ]; then
-            if [ -n "$open_issue" ]; then
-              echo "Stale; signal issue #$open_issue already open — nothing to add."
-              exit 0
-            fi
-
-            gh label create "$LABEL" --repo "$REPO" --force \
-              --description "reference/voice-guardian-pack.md is stale on main" \
-              --color D93F0B
-
             body_file=$(mktemp)
             {
               echo "${base_desc}, and these commits have touched voice sources on \`main\` since:"
@@ -115,6 +120,50 @@ jobs:
               echo ""
               echo "_Opened automatically by \`.github/workflows/pack-stale-on-main.yml\`._"
             } > "$body_file"
+
+            if [ -n "$open_issue" ]; then
+              # The re-signal (see the header): compare bodies, ignoring
+              # carriage returns, trailing spaces and blank lines.
+              old_body_file=$(mktemp)
+              gh issue view "$open_issue" --repo "$REPO" --json body --jq .body > "$old_body_file"
+              norm() { tr -d '\r' < "$1" | sed 's/[[:space:]]*$//' | grep -v '^$' || true; }
+              if [ "$(norm "$old_body_file")" = "$(norm "$body_file")" ]; then
+                echo "Stale; signal issue #$open_issue already describes this — nothing to add."
+                exit 0
+              fi
+
+              new_commits=""
+              while IFS= read -r line; do
+                sha=$(printf '%s\n' "$line" | awk '{print $2}')
+                grep -qF -- "$sha" "$old_body_file" || new_commits+="${line}"$'\n'
+              done <<< "$stale_commits"
+
+              gh issue edit "$open_issue" --repo "$REPO" --body-file "$body_file"
+
+              comment_file=$(mktemp)
+              {
+                echo "**Re-signalled** on \`$(git rev-parse --short=12 HEAD)\`: the pack is still stale, and the picture has changed since this issue was last updated. The body above now gives the current base and commits."
+                echo ""
+                if [ -n "$new_commits" ]; then
+                  echo "New voice-source commits since the last update:"
+                  echo ""
+                  printf '%s' "$new_commits"
+                  echo ""
+                  echo "Any open pack PR built before these commits is behind \`main\`: regenerate from \`origin/main\` rather than merging it."
+                else
+                  echo "No new voice-source commits, but the base moved: a pack update merged and the pack is still behind \`main\`."
+                fi
+                echo ""
+                echo "_Posted automatically by \`.github/workflows/pack-stale-on-main.yml\`._"
+              } > "$comment_file"
+              gh issue comment "$open_issue" --repo "$REPO" --body-file "$comment_file"
+              echo "Stale; signal issue #$open_issue re-signalled (body edited, comment posted)."
+              exit 0
+            fi
+
+            gh label create "$LABEL" --repo "$REPO" --force \
+              --description "reference/voice-guardian-pack.md is stale on main" \
+              --color D93F0B
 
             gh issue create --repo "$REPO" \
               --title "voice-guardian-pack.md is stale on main" \

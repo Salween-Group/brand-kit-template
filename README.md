@@ -12,6 +12,7 @@ Starting template for our client brand kits. Markdown files for use with LLMs an
 | `brand/brand-visual.md` | Pointer to the canonical visual source, production palette/type, document & deck conventions, visual decisions log | Generating branded documents, decks, reports, HTML |
 | `brand/live-holds.md` | Time-bound holds: embargoes, hold-until-announced items, changes awaiting client confirmation — each with scope, lift condition, review-by date | Checked before finalising content; entries are removed when they lift |
 | `brand/retired-language.md` | Phrases that were once canonical and are now superseded — enforced by CI | Never quoted in content; CI fails the build if a listed phrase reappears |
+| `brand/news-watch.yml` | Optional. Settings for the client news roundup: institutions, competitors, topics, sources, recipients, cadence | Read by the roundup tooling only. Not a voice source, so editing it never restamps the rules file or the voice-guardian pack |
 | `brand/CHANGELOG.md` | Kit version history plus the ledger of Fathom calls already mined | Reviewed on GitHub; read by brand-sync for call dedupe — never loaded into content chats |
 | `project-instructions.md` | System prompt tying the guides together | Pasted into project/app instructions or prompts |
 | `reference/evidence.md` | Register of every claim, statistic, and citation — approved wording, source, vintage, status | Cited whenever content uses a claim or statistic |
@@ -260,6 +261,7 @@ brand-kit-template/
 │   ├── brand-visual.md
 │   ├── brand-voice.md
 │   ├── live-holds.md
+│   ├── news-watch.yml
 │   ├── retired-language.md
 │   └── CHANGELOG.md
 ├── reference/

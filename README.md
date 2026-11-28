@@ -172,6 +172,17 @@ project chat and crowds out the content.
   settled headers are exported rather than waiting for the next merge. It
   is idempotent and can be re-run by hand for a given PR; on this template it has
   nothing to act on.
+- **Kits enrolled in salween-mcp export a client bundle.** salween-mcp gives a
+  client's approved users their brand kit inside their own AI tools. A kit is
+  enrolled when it carries `export/export.yml`, which says what is served and maps
+  each hold to its title in the client edition of the voice-guardian pack.
+  `.github/workflows/client-export.yml` runs `export/export_bundles.py` on every PR
+  and push: it builds the bundles, fails on any leak (call links, email
+  references, internal file and tool names, personal names, named competitors,
+  placeholders, retired phrases), and on main publishes once the repository
+  variables are set. Without `export/export.yml` the workflow skips every step and
+  passes, so the template and kits that are not enrolled carry it harmlessly.
+  Enrolment is a decision, never a repair: the settings file is the kit's own.
 - **Account-team issues mirror into ClickUp — opt-in by label.** Most kit issues are
   ops-facing and stay in GitHub, but holds past review-by are the account team's to
   triage, and account teams live in ClickUp, not GitHub notifications. So

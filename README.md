@@ -14,7 +14,7 @@ Starting template for our client brand kits. Markdown files for use with LLMs an
 | `brand/retired-language.md` | Phrases that were once canonical and are now superseded — enforced by CI | Never quoted in content; CI fails the build if a listed phrase reappears |
 | `brand/news-watch.yml` | Optional. Settings for the client news roundup: institutions, competitors, topics, sources, recipients, cadence | Read by the roundup tooling only. Not a voice source, so editing it never restamps the rules file or the voice-guardian pack |
 | `brand/CHANGELOG.md` | Kit version history plus the ledger of Fathom calls already mined | Reviewed on GitHub; read by brand-sync for call dedupe — never loaded into content chats |
-| `project-instructions.md` | System prompt tying the guides together | Pasted into project/app instructions or prompts |
+| `project-instructions.md` | Standing instructions for any assistant using the kit: which files to load for each task (drafting, review, visual, strategy) and which never to load, the review protocol, connector routing, and which files to sync to a tool without repo access. Written to be the same in every kit: it names no client and records no file state | Pasted into a Claude Project's instructions, a Cowork preamble or another tool's instructions field |
 | `reference/evidence.md` | Register of every claim, statistic, and citation — approved wording, source, vintage, status | Cited whenever content uses a claim or statistic |
 | `reference/approved-copy-samples.md` | Full-length examples of approved client copy | Calibrating voice, rhythm, and structure when writing content |
 | `reference/eval-cases.md` | The kit's regression answer key: labelled pass/fail snippets, one per rule the kit enforces | Scored on every voice-guardian pack regeneration and by brand-checking tooling — never loaded for everyday copy |
@@ -156,7 +156,7 @@ project chat and crowds out the content.
   Source, with `pass | fail` and `deterministic | judgement` vocabularies) — its
   Tests pointers ride the same pointer checks as everything else, so a case
   pointing at a lifted hold or renamed section fails the build until the case is
-  updated with the rule. A design-system link in `brand/brand-visual.md` § "Visual source" must sit in a row labelled exactly "Design system (working token set)", one row, holding a claude.ai artifact link or a bracketed placeholder, because that label is how brand-sync finds it. History and build products
+  updated with the rule. A design-system link in `brand/brand-visual.md` § "Visual source" must sit in a row labelled exactly "Design system (working token set)", one row, holding a claude.ai artifact link or a bracketed placeholder, because that label is how brand-sync finds it. `project-instructions.md` must carry no note on the state of a kit file ("currently empty", "not yet built") and no leftover template placeholder outside its HTML comments: assistants trust that file as written, so a state note outlives the change that fills the file and the assistant skips a file that now holds rules. History and build products
   (`brand/CHANGELOG.md`, the voice-guardian pack) are exempt from the pointer
   check. On this template, placeholder values downgrade to warnings.
 - **Version headers settle themselves after a sync.** The brand-sync skills never bump

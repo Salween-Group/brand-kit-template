@@ -44,6 +44,13 @@ name: Kit lint
 #      such row, or a filled value without a claude.ai artifact link fails: each
 #      would leave the design system silently unchecked. An artifact link in any
 #      other row of that section warns.
+#   9. project-instructions.md states no kit state and keeps no template
+#      text. The file is pasted into assistants as their standing
+#      instructions, so a note in it that a file is empty or not yet built
+#      outlives the change that fills the file, and the assistant skips a file
+#      that now holds rules. Outside HTML comments, a file-state note fails,
+#      and so does a leftover template placeholder ([Client Name],
+#      [Agency Name], [Add ...]). A file's state is read from the file itself.
 #
 # Scope notes: build products, history, and docs are exempt from the pointer
 # checks (CHANGELOG legitimately references deleted holds and quotes section
@@ -512,6 +519,35 @@ jobs:
                 }
               }
             ' "$VIS")
+          fi
+
+          # ---------- 9. Project instructions: no kit state, no template text ----------
+
+          # The instructions are pasted into assistants and trusted as written. A
+          # line saying a register is empty or a strategy file is a stub is true on
+          # the day it is written and false the day the file is filled, and an
+          # assistant that believes it never opens the file. Template placeholders
+          # left in place (the role line, the connector-routing prompt) read as
+          # instructions too. HTML comments are skipped: the file's own header
+          # explains this rule and has to name what it forbids.
+          PI="project-instructions.md"
+          if [ -f "$PI" ]; then
+            while IFS='|' read -r kind ln text; do
+              case "$kind" in
+                PISTATE) fail "$PI:$ln — records the state of a kit file (\"$text\"); remove it and let the assistant read the file. See the file's header comment" ;;
+                PIHOLDER) fail "$PI:$ln — template placeholder left in place (\"$text\"); fill it in or delete the line" ;;
+              esac
+            done < <(awk '
+              /<!--/ { inc=1 } /-->/ { inc=0; next } inc { next }
+              /^```/ { code = !code; next } code { next }
+              {
+                low = tolower($0)
+                if (match(low, /currently (empty|blank|unpopulated|unfilled|a stub|stubs|\*\*stubs\*\*|\*\*a stub\*\*)|not yet built|no positioning exercise has been run|(register|list|table|file) is (still )?empty|(is|are) (still )?(empty|blank) for now/))
+                  printf "PISTATE|%d|%s\n", NR, substr($0, RSTART, RLENGTH)
+                if (match($0, /\[(Client Name|Agency Name|Client|Agency|Add [^]]*|TBC|TODO)\]/))
+                  printf "PIHOLDER|%d|%s\n", NR, substr($0, RSTART, (RLENGTH > 60 ? 60 : RLENGTH))
+              }
+            ' "$PI")
           fi
 
           if [ "$FAILS" -gt 0 ]; then

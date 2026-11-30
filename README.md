@@ -96,8 +96,9 @@ project chat and crowds out the content.
   opens a `pack-stale` issue on the kit, and the issue closes itself on the push that
   brings the pack current. The pack is exempt from the retired-language grep (it must
   quote retired phrases verbatim to enforce them). The last mile depends on the
-  deployment: a mirror the assistant platform owns (for us, a per-client ClickUp doc
-  read by one brand-guardian agent that serves every client) is overwritten with an
+  deployment: a mirror the assistant platform owns (for us, a per-client doc in our
+  project management system, ClickUp, read by one brand-guardian agent that serves
+  every client; users can change that system as required) is overwritten with an
   exact copy on a schedule and verified after each write, while a hand-uploaded GPT
   knowledge file — or a copy the client keeps themselves — stays a human step. Either way the pack's stamp is how you verify
   a deployed copy is current. The full method — pack anatomy, the
@@ -248,6 +249,23 @@ project chat and crowds out the content.
   protect, so the pack's contract is stricter, not looser: all ten `## N. Heading`
   lines, number and text, verbatim and in order, checked before the pack is
   published.
+
+### Connectors
+
+`project-instructions.md` § "Live data sources" tells an assistant which connector
+to use for performance and research data. These are the connectors we use:
+
+| Connector | Used for |
+|---|---|
+| Databox | Google Analytics (GA4), Google Ads, Google Search Console and most social media metrics. The primary source |
+| Planable | Post-level social data from the last 90 days, alongside Databox or to validate its social metrics |
+| DataForSEO | SEO and AEO analysis: rankings, search volume, SERPs, LLM mentions, Lighthouse |
+| Apify | Scraping competitor or unmanaged social accounts and posts |
+| Exa | Deep website and web research |
+
+Users can change the entries as required: add, remove or replace connectors in
+that section to match the tools their team has. The routing guides tool choice
+only. Where a skill names its own data source, the skill's steps win.
 
 ### File structure
 

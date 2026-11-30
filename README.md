@@ -14,7 +14,7 @@ Starting template for our client brand kits. Markdown files for use with LLMs an
 | `brand/retired-language.md` | Phrases that were once canonical and are now superseded — enforced by CI | Never quoted in content; CI fails the build if a listed phrase reappears |
 | `brand/news-watch.yml` | Optional. Settings for the client news roundup: institutions, competitors, topics, sources, recipients, cadence | Read by the roundup tooling only. Not a voice source, so editing it never restamps the rules file or the voice-guardian pack |
 | `brand/CHANGELOG.md` | Kit version history plus the ledger of Fathom calls already mined | Reviewed on GitHub; read by brand-sync for call dedupe — never loaded into content chats |
-| `project-instructions.md` | System prompt tying the guides together | Pasted into project/app instructions or prompts |
+| `project-instructions.md` | Standing instructions for any assistant using the kit: which files to load for each task (drafting, review, visual, strategy) and which never to load, the review protocol, connector routing, and which files to sync to a tool without repo access. Written to be the same in every kit: it names no client and records no file state | Pasted into a Claude Project's instructions, a Cowork preamble or another tool's instructions field |
 | `reference/evidence.md` | Register of every claim, statistic, and citation — approved wording, source, vintage, status | Cited whenever content uses a claim or statistic |
 | `reference/approved-copy-samples.md` | Full-length examples of approved client copy | Calibrating voice, rhythm, and structure when writing content |
 | `reference/eval-cases.md` | The kit's regression answer key: labelled pass/fail snippets, one per rule the kit enforces | Scored on every voice-guardian pack regeneration and by brand-checking tooling — never loaded for everyday copy |
@@ -96,8 +96,9 @@ project chat and crowds out the content.
   opens a `pack-stale` issue on the kit, and the issue closes itself on the push that
   brings the pack current. The pack is exempt from the retired-language grep (it must
   quote retired phrases verbatim to enforce them). The last mile depends on the
-  deployment: a mirror the assistant platform owns (for us, a per-client ClickUp doc
-  read by one brand-guardian agent that serves every client) is overwritten with an
+  deployment: a mirror the assistant platform owns (for us, a per-client doc in our
+  project management system, ClickUp, read by one brand-guardian agent that serves
+  every client; users can change that system as required) is overwritten with an
   exact copy on a schedule and verified after each write, while a hand-uploaded GPT
   knowledge file — or a copy the client keeps themselves — stays a human step. Either way the pack's stamp is how you verify
   a deployed copy is current. The full method — pack anatomy, the
@@ -156,7 +157,7 @@ project chat and crowds out the content.
   Source, with `pass | fail` and `deterministic | judgement` vocabularies) — its
   Tests pointers ride the same pointer checks as everything else, so a case
   pointing at a lifted hold or renamed section fails the build until the case is
-  updated with the rule. A design-system link in `brand/brand-visual.md` § "Visual source" must sit in a row labelled exactly "Design system (working token set)", one row, holding a claude.ai artifact link or a bracketed placeholder, because that label is how brand-sync finds it. History and build products
+  updated with the rule. A design-system link in `brand/brand-visual.md` § "Visual source" must sit in a row labelled exactly "Design system (working token set)", one row, holding a claude.ai artifact link or a bracketed placeholder, because that label is how brand-sync finds it. `project-instructions.md` must carry no note on the state of a kit file ("currently empty", "not yet built") and no leftover template placeholder outside its HTML comments: assistants trust that file as written, so a state note outlives the change that fills the file and the assistant skips a file that now holds rules. History and build products
   (`brand/CHANGELOG.md`, the voice-guardian pack) are exempt from the pointer
   check. On this template, placeholder values downgrade to warnings.
 - **Version headers settle themselves after a sync.** The brand-sync skills never bump
@@ -248,6 +249,23 @@ project chat and crowds out the content.
   protect, so the pack's contract is stricter, not looser: all ten `## N. Heading`
   lines, number and text, verbatim and in order, checked before the pack is
   published.
+
+### Connectors
+
+`project-instructions.md` § "Live data sources" tells an assistant which connector
+to use for performance and research data. These are the connectors we use:
+
+| Connector | Used for |
+|---|---|
+| Databox | Google Analytics (GA4), Google Ads, Google Search Console and most social media metrics. The primary source |
+| Planable | Post-level social data from the last 90 days, alongside Databox or to validate its social metrics |
+| DataForSEO | SEO and AEO analysis: rankings, search volume, SERPs, LLM mentions, Lighthouse |
+| Apify | Scraping competitor or unmanaged social accounts and posts |
+| Exa | Deep website and web research |
+
+Users can change the entries as required: add, remove or replace connectors in
+that section to match the tools their team has. The routing guides tool choice
+only. Where a skill names its own data source, the skill's steps win.
 
 ### File structure
 

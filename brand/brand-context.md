@@ -19,6 +19,7 @@
     email_domains: [client.com]                                      # email source only: the client's email domain(s), comma-separated
     email_archive: [archive-client@yourdomain.com]                   # email source only, optional; defaults to archive-<kit-slug>@ the agency domain
     clickup_folder: [ClickUp folder id]                              # clickup source only: the client's ClickUp folder id (a folder, never a space or a single list)
+    clickup_url_check_skip_lists: [List Name One, List Name Two]     # clickup source only, optional; ClickUp list names the published-URL check leaves out (a list of personal posts, say); delete this line if there are none
     samples:                       # Consumed by the brand-kit-samples-refresh skill. Optional — every value has a fallback.
       planable_workspace: [Client Name]     # Planable workspace name; defaults to the client name when absent
       blog_path: [www.client.com/blog/]     # URL prefix identifying articles among GA4 landing pages; without it the article half of a samples refresh skips cleanly

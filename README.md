@@ -18,6 +18,7 @@ Starting template for our client brand kits. Markdown files for use with LLMs an
 | `reference/evidence.md` | Register of every claim, statistic, and citation — approved wording, source, vintage, status | Cited whenever content uses a claim or statistic |
 | `reference/approved-copy-samples.md` | Full-length examples of approved client copy | Calibrating voice, rhythm, and structure when writing content |
 | `reference/eval-cases.md` | The kit's regression answer key: labelled pass/fail snippets, one per rule the kit enforces | Scored on every voice-guardian pack regeneration and by brand-checking tooling — never loaded for everyday copy |
+| `reference/fixed-briefs.md` | The short writing briefs used to test what the kit produces, the same ones every run. No rules or facts | Read by the fixed-briefs scoring run only; never loaded for everyday copy |
 
 ### Strategy layer vs operational layer
 
@@ -285,7 +286,8 @@ brand-kit-template/
 ├── reference/
 │   ├── evidence.md
 │   ├── approved-copy-samples.md
-│   └── eval-cases.md
+│   ├── eval-cases.md
+│   └── fixed-briefs.md
 ├── .github/
 │   ├── clickup-sync.yml   (per-kit ClickUp wiring — empty in the template)
 │   └── workflows/
